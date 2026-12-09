@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: django-pygwalker
+  version: "0.0.9"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/d/django-pygwalker/django_pygwalker-${{ version }}.tar.gz
+  sha256: f816ec074aeb0a95252cd819221f91374ba8823780255885afd51c8e9cc61274
+
+build:
+  number: 2
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - python-build
+    - setuptools >=67.7.2
+    - setuptools-scm >=7.1
+    - wheel >=0.40.0
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - django
+    - django-handyhelpers >=0.3.10
+    - pandas
+    - pygwalker
+
+tests:
+  - python:
+      imports:
+        - djangoaddicts.pygwalker
+      #commands:
+        #- pip check
+      # + pip check Errors to be resolved upstream
+      # https://github.com/conda-forge/pygwalker-feedstock/blob/main/recipe/meta.yaml
+      # Requires wasmtime (python-wasmtime) for gw-dsl-parser, segment-analytics-python ==2.2.3 is called analytics-python,  quickjs is called python-quickjs 1.19.4
+      # pygwalker 0.4.9.15 requires anywidget, which is not installed.
+      # pygwalker 0.4.9.15 requires gw-dsl-parser, which is not installed.
+      # pygwalker 0.4.9.15 requires quickjs, which is not installed.
+      # pygwalker 0.4.9.15 has requirement segment-analytics-python==2.2.3, but you have segment-analytics-python 2.2.2.
+      pip_check: false
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+about:
+  summary: PyGWalker views for Django projects
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  homepage: https://github.com/djangoaddicts/django-pygwalker
+
+extra:
+  recipe-maintainers:
+    - rxm7706
